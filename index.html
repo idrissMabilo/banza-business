@@ -2,21 +2,26 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Banza Business | Gestion Stock</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
+        /* Correction Mobile : Assure que le fond couvre tout l'écran sans déformer */
         #hero-section {
             transition: background-image 1.5s ease-in-out;
             background-size: cover;
-            background-position: center;
+            background-position: center center;
             position: relative;
-            min-height: 75vh;
+            min-height: 60vh; /* Réduit pour mobile */
             display: flex;
             align-items: center;
             justify-content: center;
         }
+        @media (min-width: 768px) {
+            #hero-section { min-height: 75vh; }
+        }
+
         .hero-overlay {
             background: rgba(0, 0, 0, 0.5);
             position: absolute;
@@ -25,24 +30,29 @@
         }
         .hero-content { position: relative; z-index: 2; width: 100%; }
         
+        /* Indicateurs adaptés au tactile */
         .dot-container {
             position: absolute;
-            bottom: 30px;
+            bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
-            gap: 10px;
+            gap: 8px;
             z-index: 3;
         }
-        .dot { width: 30px; height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; transition: all 0.5s; }
-        .dot.active { background: #3b82f6; width: 45px; }
+        .dot { width: 20px; height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; }
+        .dot.active { background: #3b82f6; width: 35px; }
 
         .tab-content { display: none; }
         .tab-content.active { display: block; }
-        .card-img { object-fit: cover; height: 260px; width: 100%; transition: transform 0.4s; }
-        .product-card:hover .card-img { transform: scale(1.08); }
+        
+        /* Image produit optimisée pour le chargement mobile */
+        .card-img { object-fit: cover; height: 200px; width: 100%; }
+        @media (min-width: 768px) {
+            .card-img { height: 260px; }
+        }
 
-        /* Animation Bande Passante RALENTIE (60s) */
+        /* Bande passante plus discrète sur mobile */
         @keyframes scrollText {
             0% { transform: translateX(100%); }
             100% { transform: translateX(-100%); }
@@ -52,35 +62,34 @@
             color: white;
             white-space: nowrap;
             overflow: hidden;
-            padding: 14px 0;
+            padding: 10px 0;
             position: fixed;
             bottom: 0;
             width: 100%;
             z-index: 100;
-            border-top: 3px solid #3b82f6;
-            box-shadow: 0 -4px 10px rgba(0,0,0,0.2);
+            border-top: 2px solid #3b82f6;
         }
         .scrolling-text {
             display: inline-block;
-            animation: scrollText 90s linear infinite; /* Ralenti à 90 secondes */
-            font-size: 15px;
+            animation: scrollText 50s linear infinite;
+            font-size: 13px; /* Plus petit pour mobile */
         }
-        .comment-item {
-            margin-right: 80px;
-            display: inline-block;
+        @media (min-width: 768px) {
+            .scrolling-text { font-size: 15px; animation-duration: 90s; }
         }
-        .comment-user { color: #60a5fa; font-weight: 800; margin-right: 10px; text-transform: uppercase; font-size: 12px; }
+        .comment-item { margin-right: 40px; display: inline-block; }
+        .comment-user { color: #60a5fa; font-weight: 800; margin-right: 5px; text-transform: uppercase; font-size: 10px; }
     </style>
 </head>
-<body class="bg-gray-50 text-slate-900 pb-20">
+<body class="bg-gray-50 text-slate-900 pb-24">
 
-    <nav class="bg-white shadow-sm sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-            <h1 class="text-xl font-black italic tracking-tighter uppercase">BANZA <span class="text-blue-600 font-sans">BUSINESS</span></h1>
-            <div class="flex items-center space-x-4 md:space-x-8">
-                <a href="#" onclick="showTab('home')" class="text-sm font-bold uppercase hover:text-blue-600 transition">Accueil</a>
-                <a href="#" onclick="showTab('boutique')" class="text-sm font-bold uppercase hover:text-blue-600 transition">Boutique</a>
-                <a href="#" onclick="showTab('dashboard')" class="bg-blue-600 text-white px-5 py-2 rounded-full text-xs font-bold uppercase hover:bg-slate-900 transition tracking-wider">Gestion Stock</a>
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-lg font-black italic uppercase">BANZA <span class="text-blue-600">BUSINESS</span></h1>
+            <div class="flex items-center space-x-3">
+                <a href="#" onclick="showTab('home')" class="text-[10px] font-bold uppercase p-2">Accueil</a>
+                <a href="#" onclick="showTab('boutique')" class="text-[10px] font-bold uppercase p-2">Boutique</a>
+                <a href="#" onclick="showTab('dashboard')" class="bg-blue-600 text-white px-3 py-2 rounded-full text-[9px] font-bold uppercase">Stock</a>
             </div>
         </div>
     </nav>
@@ -88,58 +97,54 @@
     <div id="home" class="tab-content active">
         <header id="hero-section">
             <div class="hero-overlay"></div>
-            <div class="hero-content text-white text-center px-6">
-                <h2 class="text-5xl md:text-7xl font-black mb-4 uppercase tracking-tighter">Banza Lupiya</h2>
-                <p class="text-lg md:text-xl opacity-90 mb-8 max-w-2xl mx-auto italic">"L'élégance à votre portée."</p>
-                <button onclick="showTab('boutique')" class="bg-white text-blue-600 px-10 py-3.5 rounded-full font-black shadow-xl hover:scale-105 transition-all uppercase tracking-widest text-xs">Accéder au Catalogue</button>
+            <div class="hero-content text-white text-center px-4">
+                <h2 class="text-4xl md:text-7xl font-black mb-2 uppercase tracking-tighter">Banza Lupiya</h2>
+                <p class="text-sm md:text-xl opacity-90 mb-6 italic">"L'élégance à votre portée."</p>
+                <button onclick="showTab('boutique')" class="bg-white text-blue-600 px-8 py-3 rounded-full font-black shadow-lg uppercase tracking-widest text-[10px]">Voir Catalogue</button>
             </div>
             <div class="dot-container">
                 <div class="dot active"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
             </div>
         </header>
 
-        <section class="max-w-5xl mx-auto py-16 px-6 text-center">
-            <h4 class="text-2xl font-black mb-8 text-slate-800 uppercase tracking-widest">Banza Business en mouvement</h4>
-            <div class="rounded-3xl overflow-hidden shadow-2xl border-[6px] border-white bg-black">
+        <section class="max-w-5xl mx-auto py-10 px-4 text-center">
+            <h4 class="text-xl font-black mb-6 text-slate-800 uppercase tracking-widest">En mouvement</h4>
+            <div class="rounded-2xl overflow-hidden shadow-xl border-[4px] border-white bg-black">
                 <video autoplay controls loop playsinline class="w-full">
                     <source src="vid1.mp4" type="video/mp4">
-                    Votre navigateur ne supporte pas la lecture de vidéos.
                 </video>
             </div>
-            <p class="mt-4 text-gray-500 text-sm italic">Cliquez sur la vidéo pour activer le son si nécessaire.</p>
         </section>
     </div>
 
     <div id="boutique" class="tab-content">
-        <div class="max-w-7xl mx-auto py-12 px-6">
-            <div class="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
-                <h2 class="text-3xl font-black italic">Collection 2026</h2>
-                <div class="flex flex-wrap gap-2 justify-center">
-                    <button onclick="renderBoutique()" class="px-5 py-2 bg-slate-900 text-white rounded-full text-xs font-bold uppercase">Tout</button>
-                    <button onclick="filterBoutique('chemise')" class="px-5 py-2 bg-white border rounded-full text-xs font-bold hover:bg-blue-50 transition">Chemises</button>
-                    <button onclick="filterBoutique('veste')" class="px-5 py-2 bg-white border rounded-full text-xs font-bold hover:bg-blue-50 transition">Vestes</button>
-                    <button onclick="filterBoutique('pentalondame')" class="px-5 py-2 bg-white border rounded-full text-xs font-bold hover:bg-blue-50 transition">Pantalons</button>
+        <div class="max-w-7xl mx-auto py-8 px-4">
+            <div class="mb-8">
+                <h2 class="text-2xl font-black italic mb-4">Collection 2026</h2>
+                <div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
+                    <button onclick="renderBoutique()" class="whitespace-nowrap px-4 py-2 bg-slate-900 text-white rounded-full text-[10px] font-bold uppercase">Tout</button>
+                    <button onclick="filterBoutique('chemise')" class="whitespace-nowrap px-4 py-2 bg-white border rounded-full text-[10px] font-bold uppercase">Chemises</button>
+                    <button onclick="filterBoutique('veste')" class="whitespace-nowrap px-4 py-2 bg-white border rounded-full text-[10px] font-bold uppercase">Vestes</button>
+                    <button onclick="filterBoutique('pentalondame')" class="whitespace-nowrap px-4 py-2 bg-white border rounded-full text-[10px] font-bold uppercase">Pantalons</button>
                 </div>
             </div>
-            <div id="grid-articles" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"></div>
+            <div id="grid-articles" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-6"></div>
         </div>
     </div>
 
-    <div id="dashboard" class="tab-content bg-slate-100 min-h-screen p-6 md:p-12">
+    <div id="dashboard" class="tab-content bg-slate-100 min-h-screen p-4 md:p-12">
         <div class="max-w-5xl mx-auto">
-            <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
-                <div class="p-8 border-b bg-white flex justify-between items-center">
-                    <div><h2 class="text-2xl font-black italic text-slate-800 uppercase tracking-tighter">BASE : EVECTORIEL</h2><p class="text-blue-600 text-[10px] font-bold uppercase tracking-[0.2em]">Système d'inventaire sécurisé</p></div>
-                    <div class="bg-blue-50 px-5 py-2 rounded-xl border border-blue-100"><p class="font-black text-blue-900">Banza Lupiya</p></div>
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="p-6 border-b bg-white flex flex-col md:flex-row justify-between gap-4">
+                    <div><h2 class="text-xl font-black text-slate-800 uppercase">EVECTORIEL</h2><p class="text-blue-600 text-[9px] font-bold uppercase">Inventaire Banza Business</p></div>
+                    <div class="bg-blue-50 px-4 py-2 rounded-lg border border-blue-100 self-start"><p class="font-black text-blue-900 text-xs">Banza Lupiya</p></div>
                 </div>
-                <div class="p-8">
-                    <div class="mb-10"><h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Indicateurs de Performance</h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div class="p-6 bg-slate-900 text-white rounded-2xl shadow-lg"><p class="text-[10px] opacity-60 uppercase font-bold tracking-widest">Valeur Marchande</p><p class="text-4xl font-black mt-2">4 905 $</p></div>
-                            <div class="p-6 bg-blue-600 text-white rounded-2xl shadow-lg"><p class="text-[10px] opacity-60 uppercase font-bold tracking-widest">Volume Stock</p><p class="text-4xl font-black mt-2">308 Pièces</p></div>
-                        </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-2 gap-3 mb-8">
+                        <div class="p-4 bg-slate-900 text-white rounded-xl"><p class="text-[8px] opacity-60 uppercase font-bold">Valeur</p><p class="text-xl font-black">4 905 $</p></div>
+                        <div class="p-4 bg-blue-600 text-white rounded-xl"><p class="text-[8px] opacity-60 uppercase font-bold">Stock</p><p class="text-xl font-black">308 pcs</p></div>
                     </div>
-                    <div id="admin-summary" class="grid md:grid-cols-2 gap-4"></div>
+                    <div id="admin-summary" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                 </div>
             </div>
         </div>
@@ -147,21 +152,21 @@
 
     <div class="scrolling-wrapper">
         <div class="scrolling-text">
-            <span class="comment-item"><span class="comment-user">Monsieur Lufunga :</span> "Les chemises sont d'une qualité exceptionnelle, je recommande vivement Banza Business !"</span>
-            <span class="comment-item"><span class="comment-user">Madame Mwadi :</span> "Ravie de mon achat, le pantalon dame taille parfaitement. Service client très pro."</span>
-            <span class="comment-item"><span class="comment-user">Mademoiselle Déby :</span> "Les body sont magnifiques et très confortables pour toutes les occasions."</span>
-            <span class="comment-item"><span class="comment-user">Monsieur Patley :</span> "Banza Business est ma référence pour les vestes de soirée. Qualité Evectoriel !"</span>
-            <span class="comment-item"><span class="comment-user">Mademoiselle Jeannine :</span> "Livraison rapide et vêtements vraiment modernes. Je suis très satisfaite."</span>
-            <span class="comment-item"><span class="comment-user">Monsieur Lufunga :</span> "L'élégance signée Banza Lupiya est incomparable."</span>
+            <span class="comment-item"><span class="comment-user">Monsieur Lufunga :</span> "Chemises d'une qualité exceptionnelle !"</span>
+            <span class="comment-item"><span class="comment-user">Madame Mwadi :</span> "Pantalon dame parfait. Service pro."</span>
+            <span class="comment-item"><span class="comment-user">Mademoiselle Déby :</span> "Les body sont magnifiques."</span>
+            <span class="comment-item"><span class="comment-user">Monsieur Patley :</span> "Référence pour mes vestes. Evectoriel !"</span>
+            <span class="comment-item"><span class="comment-user">Mademoiselle Jeannine :</span> "Livraison rapide. Très satisfaite."</span>
         </div>
     </div>
 
     <script>
-        // SLIDER ACCUEIL
+        // SLIDER ACCUEIL (CORRIGÉ POUR ÉVITER LES BUGS MOBILE)
         const fonds = ["fond1.png", "fond2.png", "fond3.png", "fond4.png", "fond5.png"];
         let currentIdx = 0;
         const hero = document.getElementById('hero-section');
         const dots = document.querySelectorAll('.dot');
+        
         function updateSlider() {
             hero.style.backgroundImage = `url('${fonds[currentIdx]}')`;
             dots.forEach((dot, i) => dot.classList.toggle('active', i === currentIdx));
@@ -183,13 +188,13 @@
 
         function renderBoutique(liste = totalStock) {
             const grid = document.getElementById('grid-articles');
-            grid.innerHTML = liste.slice(0, 40).map(art => `
-                <div class="product-card bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-2xl transition-all duration-300">
-                    <img src="${art.img}" class="card-img" onerror="this.src='https://via.placeholder.com/300x400?text=Banza+Product'">
-                    <div class="p-5">
-                        <p class="text-[9px] font-black text-blue-600 uppercase mb-1 tracking-widest">${art.type}</p>
-                        <h4 class="font-bold text-slate-800 truncate text-sm">${art.nom}</h4>
-                        <div class="mt-5 flex justify-between items-center"><span class="text-lg font-black text-slate-900">${art.prix}</span><button class="bg-slate-900 text-white p-2.5 rounded-xl hover:bg-blue-600 transition"><i class="fas fa-cart-plus text-xs"></i></button></div>
+            grid.innerHTML = liste.slice(0, 30).map(art => `
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <img src="${art.img}" class="card-img" onerror="this.src='https://via.placeholder.com/200x250?text=Banza'">
+                    <div class="p-3">
+                        <p class="text-[7px] font-black text-blue-600 uppercase mb-1">${art.type}</p>
+                        <h4 class="font-bold text-slate-800 truncate text-[11px] mb-2">${art.nom}</h4>
+                        <div class="flex justify-between items-center"><span class="text-xs font-black text-slate-900">${art.prix}</span><button class="bg-slate-900 text-white p-1.5 rounded-lg"><i class="fas fa-cart-plus text-[8px]"></i></button></div>
                     </div>
                 </div>
             `).join('');
@@ -198,9 +203,9 @@
         function filterBoutique(type) { renderBoutique(totalStock.filter(a => a.type === type)); }
         function renderAdmin() {
             document.getElementById('admin-summary').innerHTML = catalogue.map(c => `
-                <div class="flex justify-between items-center p-5 bg-slate-50 rounded-2xl border border-slate-200">
-                    <div class="flex items-center gap-4"><img src="${c.img}" class="w-12 h-12 rounded-xl object-cover shadow-sm"><div><p class="font-black text-xs uppercase text-slate-500">${c.nom}</p><p class="text-sm font-black text-slate-800">Total : ${c.stock}</p></div></div>
-                    <div class="text-right"><p class="text-lg font-black text-blue-600">${c.prix}$</p></div>
+                <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <div class="flex items-center gap-3"><img src="${c.img}" class="w-8 h-8 rounded-lg object-cover"><div><p class="font-black text-[9px] text-slate-500 uppercase">${c.nom}</p><p class="text-[11px] font-black text-slate-800">Stock: ${c.stock}</p></div></div>
+                    <p class="text-xs font-black text-blue-600">${c.prix}$</p>
                 </div>
             `).join('');
         }
@@ -214,5 +219,4 @@
         window.onload = () => { renderBoutique(); renderAdmin(); };
     </script>
 </body>
-
 </html>
